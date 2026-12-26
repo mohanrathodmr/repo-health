@@ -1,0 +1,17 @@
+{
+  "repo": {
+    "full_name": "demo/healthy-project",
+    "description": "Fixture: a fictional, well-maintained open-source project.",
+    "stars": 4820,
+    "forks": 612,
+    "open_issues": 37,
+    "license": "MIT",
+    "archived": false,
+    "is_fork": false,
+    "pushed_at": "2026-12-24T10:00:00Z",
+    "has_readme": true,
+    "readme_size": 9216,
+    "has_security_policy": true,
+    "contributors_count": 6
+  }
+}

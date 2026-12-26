@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="RepoHealth — a free, open-source GitHub repository health analyzer. Enter any public owner/repo and get a transparent health score, checks, comparison, history and exportable report using the public GitHub API. No token needed.">
+<meta name="theme-color" content="#05080d">
+<title>RepoHealth — Is Your Repo Still Alive?</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RepoHealth — free open-source tool">
+<meta property="og:description" content="Transparent GitHub repository health score from real public data: activity, docs, security and community checks.">
+<meta property="og:url" content="https://repo-health-scorpion21.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="RepoHealth — free open-source tool">
+<meta name="twitter:description" content="Transparent GitHub repository health score from real public data: activity, docs, security and community checks.">
+<link rel="canonical" href="https://repo-health-scorpion21.vercel.app/">
+</head>
+<body data-view="analyze">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topnav">
+  <a class="brand" href="#" data-nav="analyze" aria-label="RepoHealth home">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span>
+    <span class="brand-text"><strong>Repo<em>Health</em></strong></span>
+  </a>
+  <nav class="topnav-links" aria-label="Main navigation">
+    <button type="button" class="nav-item is-active" data-nav="analyze">Analyze</button>
+    <button type="button" class="nav-item" data-nav="score">Score</button>
+    <button type="button" class="nav-item" data-nav="checks">Checks</button>
+    <button type="button" class="nav-item" data-nav="compare">Compare</button>
+    <button type="button" class="nav-item" data-nav="history">History</button>
+    <button type="button" class="nav-item" data-nav="export">Export</button>
+  </nav>
+  <div class="topnav-actions">
+    <a class="nav-github" href="https://github.com/mohanrathodmr/repo-health" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <button class="btn btn-ghost btn-small magnetic" type="button" id="demoBtnTop">Try demo</button>
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar" aria-label="Menu">
+  <p class="nav-label">RepoHealth</p>
+  <nav class="nav" aria-label="Menu navigation">
+    <button type="button" class="nav-item is-active" data-nav="analyze"><span class="nav-ico">01</span>Analyze Repo</button>
+    <button type="button" class="nav-item" data-nav="score"><span class="nav-ico">02</span>Health Score</button>
+    <button type="button" class="nav-item" data-nav="checks"><span class="nav-ico">03</span>Checks List <span class="nav-badge" id="badgeChecks"></span></button>
+    <button type="button" class="nav-item" data-nav="compare"><span class="nav-ico">04</span>Compare 2 Repos</button>
+    <button type="button" class="nav-item" data-nav="history"><span class="nav-ico">05</span>History <span class="nav-badge" id="badgeHistory"></span></button>
+    <button type="button" class="nav-item" data-nav="export"><span class="nav-ico">06</span>Export Report</button>
+  </nav>
+  <div class="sidebar-foot">
+    <p class="api-note"><span class="dot-live" aria-hidden="true"></span><span id="rateLimitNote">GitHub public API · no token</span></p>
+    <p class="honest-note">Unauthenticated GitHub API limit: 60 requests/hour per IP. Each analysis uses up to 5 requests. Nothing is uploaded.</p>
+    <p class="sidebar-links"><a href="https://github.com/mohanrathodmr/repo-health" target="_blank" rel="noopener noreferrer">Star on GitHub</a> · MIT License</p>
+  </div>
+</aside>
+<div class="sidebar-scrim" id="sidebarScrim" hidden></div>
+
+<div class="content">
+  <header class="topbar">
+    <div class="topbar-title"><p class="eyebrow">RepoHealth</p><h1 id="pageTitle">Analyze Repo</h1><p id="pageSub">Real data from the public GitHub API</p></div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="demo-banner" id="demoBanner" hidden>
+      <p><strong>Demo mode.</strong> You are viewing <span class="demo-tag">DEMO</span> sample data for a fictional repository. It did not come from GitHub. Analyze a real repo to replace it.</p>
+      <button class="btn btn-small btn-outline" id="exitDemoBtn" type="button">Exit demo</button>
+    </div>
+
+    <!-- 1 ANALYZE / HERO -->
+    <section class="view is-active" id="view-analyze" aria-label="Analyze a repository">
+      <div class="hero">
+        <div class="hero-bg" aria-hidden="true">
+          <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2000&auto=format&fit=crop" alt="" fetchpriority="high">
+          <div class="hero-shade"></div><div class="hero-grid"></div><div class="hero-glow"></div>
+        </div>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="hero-kicker reveal"><span class="dot-live" aria-hidden="true"></span> Free &amp; open source · Public GitHub API · No token</p>
+            <h2 class="hero-title reveal">Is your<br>repo still<br><span class="lime">alive?</span></h2>
+            <p class="hero-sub reveal">Drop in any public repository. RepoHealth reads five live GitHub endpoints and scores its health out of 100 — every point explained, nothing hidden.</p>
+            <form id="analyzeForm" class="analyze-form reveal">
+              <div class="repo-input-wrap">
+                <span class="repo-prefix" aria-hidden="true">github.com/</span>
+                <label class="sr-only" for="repoInput">Repository in owner/repo format</label>
+                <input id="repoInput" type="text" placeholder="facebook/react" autocomplete="off" spellcheck="false" required>
+              </div>
+              <button class="btn btn-lime btn-large magnetic" type="submit" id="analyzeBtn">Analyze</button>
+              <button class="btn btn-ghost btn-large" type="button" id="demoBtn">Demo</button>
+            </form>
+            <div class="example-row reveal">
+              <span>Try</span>
+              <button type="button" class="chip example-repo" data-repo="facebook/react">facebook/react</button>
+              <button type="button" class="chip example-repo" data-repo="vuejs/core">vuejs/core</button>
+              <button type="button" class="chip example-repo" data-repo="microsoft/vscode">microsoft/vscode</button>
+              <button type="button" class="chip example-repo" data-repo="torvalds/linux">torvalds/linux</button>
+            </div>
+            <div class="error-box" id="analyzeError" role="alert" hidden></div>
+            <div class="loading-box" id="analyzeLoading" hidden aria-live="polite"><span class="spinner" aria-hidden="true"></span> Reading live data from GitHub…</div>
+            <p class="hero-note reveal">Press <kbd>/</kbd> anywhere to jump to the input. Requests go only to api.github.com.</p>
+          </div>
+
+          <div class="hero-dial reveal" id="heroDial" aria-label="Health score dial, scale 0 to 100. 85 and above is excellent.">
+            <svg class="dial-svg" viewBox="0 0 520 520" role="img" aria-hidden="true">
+              <circle class="dial-ticks" cx="260" cy="260" r="238"/>
+              <circle class="dial-track" cx="260" cy="260" r="208"/>
+              <circle class="dial-zone dial-zone-low" cx="260" cy="260" r="208"/>
+              <circle class="dial-zone dial-zone-mid" cx="260" cy="260" r="208"/>
+              <circle class="dial-arc" id="dialArc" cx="260" cy="260" r="208"/>
+              <circle class="dial-dot" id="dialDot" cx="260" cy="52" r="9"/>
+            </svg>
+            <div class="dial-center">
+              <p class="dial-label" id="dialLabel">The scale</p>
+              <p class="dial-number"><span id="dialNumber">85</span><small>/100</small></p>
+              <p class="dial-grade" id="dialGrade">85+ = Excellent</p>
+            </div>
+            <span class="dial-chip chip-a" data-depth="18"><i></i>Activity <b>25</b></span>
+            <span class="dial-chip chip-b" data-depth="30"><i></i>Community <b>20</b></span>
+            <span class="dial-chip chip-c" data-depth="12"><i></i>Docs <b>20</b></span>
+            <span class="dial-chip chip-d" data-depth="24"><i></i>Hygiene <b>20</b></span>
+            <span class="dial-chip chip-e" data-depth="36"><i></i>Issue load <b>15</b></span>
+          </div>
+        </div>
+        <a class="scroll-cue" href="#showcase" aria-label="Scroll to features"><span></span>Scroll</a>
+      </div>
+
+      <div class="marquee" aria-hidden="true"><div class="marquee-track">
+        <span>Activity</span><i>✦</i><span>Community</span><i>✦</i><span>Issue load</span><i>✦</i><span>Documentation</span><i>✦</i><span>Hygiene</span><i>✦</i><span>100 points, all explained</span><i>✦</i>
+        <span>Activity</span><i>✦</i><span>Community</span><i>✦</i><span>Issue load</span><i>✦</i><span>Documentation</span><i>✦</i><span>Hygiene</span><i>✦</i><span>100 points, all explained</span><i>✦</i>
+      </div></div>
+
+      <div class="wrap">
+        <div id="analyzeResult" hidden>
+          <div class="repo-hero panel" id="repoHero"></div>
+          <div class="stats" id="repoStats"></div>
+          <div class="grid-2">
+            <article class="panel">
+              <div class="panel-head"><div><span class="eyebrow">Languages</span><h2>Language composition</h2><p>Share of code by bytes, as reported by GitHub</p></div></div>
+              <div id="languageChart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><span class="eyebrow">People</span><h2>Contributors</h2><p>Ranked by contributions, first 100 fetched</p></div></div>
+              <div id="contributorList"></div>
+            </article>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-lime" type="button" data-nav="score">Open the score</button>
+            <button class="btn btn-ghost" type="button" data-nav="checks">View checks</button>
+            <button class="btn btn-ghost" type="button" data-nav="export">Export report</button>
+          </div>
+        </div>
+
+        <article class="panel empty-panel" id="analyzeEmpty">
+          <div class="empty">
+            <div>
+            <p class="eyebrow">No repo analyzed yet</p>
+            <h3>One input. A full health report.</h3>
+            <p>Enter any public <code>owner/repo</code> above for a 0–100 score with every point accounted for, pass / warn / fail checks, language and contributor data, and an exportable report. Offline or rate-limited? <strong>Demo</strong> explores every screen with clearly labelled sample data.</p>
+            </div>
+            <img class="empty-illo" src="assets/illustration.svg" alt="Illustration of a maintainer checking a repository health dial showing 85, excellent" loading="lazy" width="520" height="340">
+          </div>
+        </article>
+      </div>
+
+      <section class="showcase wrap" id="showcase" aria-label="Features">
+        <div class="section-head reveal">
+          <p class="eyebrow">What you get</p>
+          <h2 class="section-title">Not a vanity metric.<br><span class="lime">A diagnosis.</span></h2>
+          <p class="section-sub">Stars alone do not mean a project is maintained. RepoHealth weighs five signals, shows its working, and tells you exactly what to fix first.</p>
+        </div>
+
+        <article class="feature feature-wide reveal">
+          <div class="feature-copy">
+            <p class="eyebrow">01 · Health score</p>
+            <h3>Every point,<br>accounted for.</h3>
+            <p>Activity, community, issue load, documentation and hygiene add up to 100. Each category shows the exact formula and the raw numbers behind it — no black box, no mystery grade.</p>
+            <button class="btn btn-ghost" type="button" data-nav="score">See the formula</button>
+          </div>
+          <div class="feature-visual ledger-visual" aria-hidden="true">
+            <div class="ledger-row"><span>Activity</span><span class="ledger-bar"><i style="--w:100%"></i></span><b>25</b></div>
+            <div class="ledger-row"><span>Community</span><span class="ledger-bar"><i style="--w:80%"></i></span><b>20</b></div>
+            <div class="ledger-row"><span>Documentation</span><span class="ledger-bar"><i style="--w:80%"></i></span><b>20</b></div>
+            <div class="ledger-row"><span>Hygiene</span><span class="ledger-bar"><i style="--w:80%"></i></span><b>20</b></div>
+            <div class="ledger-row"><span>Issue load</span><span class="ledger-bar"><i style="--w:60%"></i></span><b>15</b></div>
+            <p class="ledger-total">Maximum per category · total <b>100</b></p>
+          </div>
+        </article>
+
+        <div class="feature-grid">
+          <article class="feature reveal">
+            <img class="feature-img" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1400&auto=format&fit=crop" alt="Code on a dark screen" loading="lazy">
+            <div class="feature-copy">
+              <p class="eyebrow">02 · Checks</p>
+              <h3>Pass. Warn. Fail.</h3>
+              <p>License, README depth, SECURITY.md, archived status, contributor spread and more — each check explains itself and what to do about it.</p>
+              <button class="btn btn-ghost" type="button" data-nav="checks">Open checks</button>
+            </div>
+          </article>
+          <article class="feature reveal">
+            <img class="feature-img" src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=1400&auto=format&fit=crop" alt="Dark server room with blue lights" loading="lazy">
+            <div class="feature-copy">
+              <p class="eyebrow">03 · Compare</p>
+              <h3>Two repos.<br>One bench.</h3>
+              <p>Score any two repositories with the same formula, drag the divider between their reports, and see where each one wins.</p>
+              <button class="btn btn-ghost" type="button" data-nav="compare">Compare repos</button>
+            </div>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-copy">
+              <p class="eyebrow">04 · History</p>
+              <h3>Watch it over time.</h3>
+              <p>Every analysis is saved on your device. Re-analyze next month and the trend line shows whether the project is recovering or fading.</p>
+              <button class="btn btn-ghost" type="button" data-nav="history">View history</button>
+            </div>
+            <svg class="trend-visual" viewBox="0 0 400 140" aria-hidden="true">
+              <path class="trend-grid" d="M0 35H400M0 70H400M0 105H400"/>
+              <path class="trend-line" d="M8 108 L78 92 L148 98 L218 64 L288 52 L392 26"/>
+              <circle cx="392" cy="26" r="6" class="trend-dot"/>
+            </svg>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-copy">
+              <p class="eyebrow">05 · Export</p>
+              <h3>Take the report<br>with you.</h3>
+              <p>Markdown for READMEs and issues, JSON for tooling, print for PDF. The preview is word for word what you download.</p>
+              <button class="btn btn-ghost" type="button" data-nav="export">Export a report</button>
+            </div>
+            <pre class="export-visual" aria-hidden="true"># RepoHealth report
+Score: — / 100
+## Breakdown
+- Activity: — / 25
+- Community: — / 20
+- Documentation: — / 20</pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="numbers-band" aria-label="Honest numbers about this tool">
+        <div class="wrap numbers-grid">
+          <div class="number reveal"><strong><span data-count="28">0</span></strong><p>tests passing · 17 JS + 11 Python</p></div>
+          <div class="number reveal"><strong><span data-count="7">0</span></strong><p>JavaScript modules</p></div>
+          <div class="number reveal"><strong><span data-count="5">0</span></strong><p>GitHub API endpoints read</p></div>
+          <div class="number reveal"><strong><span data-count="0">0</span></strong><p>tokens · trackers · sign-ups</p></div>
+        </div>
+        <p class="numbers-note wrap">Real numbers from this codebase — not marketing. The score itself is a transparent heuristic from public metadata; it cannot see code quality or test coverage. Method in full: <a href="docs/METHOD.md">docs/METHOD.md</a>.</p>
+      </section>
+
+      <section class="method wrap" aria-label="Scoring method">
+        <div class="section-head reveal">
+          <p class="eyebrow">The method</p>
+          <h2 class="section-title">Five signals.<br>Zero secrets.</h2>
+        </div>
+        <div class="method-rows">
+          <div class="method-row reveal"><span class="method-num">25</span><div><h3>Activity</h3><p>Days since last push, from 25 points inside a week down to 1 after a year. Archived repos score 0 — recent pushes are the cheapest public sign someone still maintains the code.</p></div></div>
+          <div class="method-row reveal"><span class="method-num">20</span><div><h3>Community</h3><p>Stars and forks on a log scale, so a small healthy repo is not crushed by a giant. Popularity is evidence, but it must not dominate.</p></div></div>
+          <div class="method-row reveal"><span class="method-num">20</span><div><h3>Documentation</h3><p>README presence and size, plus a clear description. Docs decide whether a newcomer can use the project without reading its source.</p></div></div>
+          <div class="method-row reveal"><span class="method-num">20</span><div><h3>Hygiene</h3><p>License, not archived, original rather than a fork, and contributor spread. A licence decides legal reuse; several contributors remove single-person risk.</p></div></div>
+          <div class="method-row reveal"><span class="method-num">15</span><div><h3>Issue load</h3><p>Open issues as a maintenance-burden proxy — the weakest signal, so it carries the smallest weight.</p></div></div>
+        </div>
+        <p class="grades-line reveal">Grades&nbsp; <b>85+</b> Excellent · <b>70+</b> Healthy · <b>55+</b> Fair · <b>40+</b> Needs attention · <b>&lt;40</b> At risk</p>
+      </section>
+
+      <section class="cta-band">
+        <div class="wrap cta-inner reveal">
+          <h2>Check a repo.<br><span class="lime">Know in seconds.</span></h2>
+          <div class="btn-row">
+            <button class="btn btn-lime btn-large magnetic" type="button" id="ctaAnalyzeBtn">Analyze a repository</button>
+            <button class="btn btn-ghost btn-large" type="button" data-action="demo">Explore the demo</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 2 HEALTH SCORE -->
+    <section class="view wrap" id="view-score" aria-label="Health score">
+      <div class="needs-analysis" data-needs-analysis></div>
+      <div class="score-content" hidden>
+        <div class="grid-score">
+          <article class="panel score-hero-panel">
+            <div id="scoreDonut"></div>
+            <div id="scoreVerdict"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Ledger</span><h2>Where the points came from</h2><p>Five categories, 100 points in total. No point is unexplained.</p></div></div>
+            <div id="scoreBreakdown"></div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><div><span class="eyebrow">Method, in full</span><h2>The exact formula</h2><p>No black box. This is precisely how the score is computed in <code>core.js</code>. Why these weights, and what the score does not mean: <a href="docs/METHOD.md">docs/METHOD.md</a>.</p></div></div>
+          <div class="formula-grid">
+            <div class="formula-card"><h3>Activity · 25 pts</h3><p>Days since last push: ≤7d = 25, ≤30d = 21, ≤90d = 16, ≤180d = 10, ≤365d = 5, older = 1. Archived repos score 0 here. <em>Why:</em> recent pushes are the cheapest public sign that someone still maintains the code.</p></div>
+            <div class="formula-card"><h3>Community · 20 pts</h3><p>Stars: min(12, 4 × log₁₀(stars+1)). Forks: min(8, 4 × log₁₀(forks+1)). Log scale, so small repos are not crushed by giants. <em>Why:</em> other people keeping the project is evidence, but popularity must not dominate.</p></div>
+            <div class="formula-card"><h3>Issue load · 15 pts</h3><p>Open issues: ≤10 = 15, ≤50 = 12, ≤200 = 9, ≤1000 = 5, more = 2. A proxy for maintenance burden — the public API does not expose closed-issue counts here. <em>Why:</em> a growing pile can mean triage is slipping, so this weakest signal gets the smallest weight.</p></div>
+            <div class="formula-card"><h3>Documentation · 20 pts</h3><p>README present = 12, README size ≥2 KB = +5 (≥500 B = +3, any = +1), repository description = 3. <em>Why:</em> docs decide whether a newcomer can use the project without reading its source.</p></div>
+            <div class="formula-card"><h3>Hygiene · 20 pts</h3><p>License = 8, not archived = 5, original repo (not a fork) = 3, contributors: ≥5 = 4, ≥2 = 3, 1 = 1. <em>Why:</em> a licence decides legal reuse, and several contributors remove the single-person risk.</p></div>
+            <div class="formula-card"><h3>Grades</h3><p>85–100 Excellent · 70–84 Healthy · 55–69 Fair · 40–54 Needs attention · below 40 At risk. A guide for comparison, not a quality guarantee.</p></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3 CHECKS -->
+    <section class="view wrap" id="view-checks" aria-label="Checks list">
+      <div class="needs-analysis" data-needs-analysis></div>
+      <div class="checks-content" hidden>
+        <div class="stats stats-3" id="checksSummary"></div>
+        <div class="toolbar">
+          <div class="chip-row" id="checkFilters" role="group" aria-label="Filter checks">
+            <button type="button" class="chip is-active" data-check-filter="all" aria-pressed="true">All checks</button>
+            <button type="button" class="chip" data-check-filter="pass" aria-pressed="false">Pass</button>
+            <button type="button" class="chip" data-check-filter="warn" aria-pressed="false">Warn</button>
+            <button type="button" class="chip" data-check-filter="fail" aria-pressed="false">Fail</button>
+          </div>
+        </div>
+        <div id="checksList"></div>
+      </div>
+    </section>
+
+    <!-- 4 COMPARE -->
+    <section class="view wrap" id="view-compare" aria-label="Compare two repositories">
+      <article class="panel">
+        <div class="panel-head"><div><span class="eyebrow">Head to head</span><h2>Two repos, one bench</h2>
+        <p>Both are scored with the same formula, then laid over each other — drag the divider to read one against the other. Uses up to 10 API requests.</p></div></div>
+        <form id="compareForm" class="compare-form">
+          <div class="field grow"><label for="compareA">Repository A</label>
+            <input id="compareA" type="text" placeholder="facebook/react" autocomplete="off" spellcheck="false" required></div>
+          <span class="vs-badge" aria-hidden="true">VS</span>
+          <div class="field grow"><label for="compareB">Repository B</label>
+            <input id="compareB" type="text" placeholder="vuejs/core" autocomplete="off" spellcheck="false" required></div>
+          <button class="btn btn-lime btn-large" type="submit" id="compareBtn">Compare</button>
+          <button class="btn btn-ghost btn-large" type="button" id="compareDemoBtn">Demo compare</button>
+        </form>
+        <div class="error-box" id="compareError" role="alert" hidden></div>
+        <div class="loading-box" id="compareLoading" hidden aria-live="polite"><span class="spinner" aria-hidden="true"></span> Fetching both repositories…</div>
+      </article>
+      <div id="compareResult" hidden></div>
+      <article class="panel" id="compareEmpty">
+        <div class="empty"><p class="eyebrow">Nothing compared yet</p>
+        <h3>Pick two public repositories</h3>
+        <p>Two frameworks, or your project against a similar one — and see exactly where each gains or loses points.</p></div>
+      </article>
+    </section>
+
+    <!-- 5 HISTORY -->
+    <section class="view wrap" id="view-history" aria-label="Analysis history">
+      <article class="panel">
+        <div class="panel-head"><div><span class="eyebrow">Trend</span><h2>Score over time</h2><p>Saved analyses per repository, kept on this device</p></div>
+        <label class="toolbar-field">Repository
+          <select id="trendRepoSelect"><option value="">All repositories</option></select></label></div>
+        <div id="trendChart"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><span class="eyebrow">Register</span><h2>Saved analyses</h2><p>Every completed analysis is saved here automatically</p></div>
+        <div class="btn-row"><div class="search-box"><span aria-hidden="true">FIND</span><label class="sr-only" for="historySearch">Search history</label><input id="historySearch" type="search" placeholder="owner/repo" autocomplete="off"></div>
+        <button class="btn btn-danger-ghost btn-small" type="button" id="clearHistoryBtn">Clear history</button></div></div>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th scope="col">Repository</th><th scope="col">Score</th><th scope="col">Grade</th>
+          <th scope="col">Stars</th><th scope="col">Forks</th><th scope="col">Open issues</th><th scope="col">Analyzed</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table></div>
+        <div class="empty" id="historyEmpty" hidden>
+          <h3>No history yet</h3><p>Analyze a repository and it will be saved here so you can track its health over time.</p>
+          <button class="btn btn-lime" type="button" data-nav="analyze">Analyze a repo</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 6 EXPORT -->
+    <section class="view wrap" id="view-export" aria-label="Export report">
+      <div class="needs-analysis" data-needs-analysis></div>
+      <div class="export-content" hidden>
+        <article class="panel">
+          <div class="panel-head"><div><span class="eyebrow">Export</span><h2>Take the report with you</h2><p id="exportSub">Markdown for READMEs and issues, JSON for tooling, print for PDF.</p></div></div>
+          <div class="btn-row">
+            <button class="btn btn-lime" type="button" id="exportMdBtn">Download Markdown</button>
+            <button class="btn btn-ghost" type="button" id="exportJsonBtn">Download JSON</button>
+            <button class="btn btn-ghost" type="button" id="copyMdBtn">Copy Markdown</button>
+            <button class="btn btn-ghost" type="button" id="printBtn">Print / Save as PDF</button>
+          </div>
+        </article>
+        <article class="panel report-panel" id="reportPanel">
+          <div class="panel-head"><div><span class="eyebrow">Preview</span><h2>Report preview</h2><p>Word for word what the Markdown export contains</p></div></div>
+          <pre class="report-preview" id="reportPreview"></pre>
+        </article>
+      </div>
+      <article class="panel">
+        <div class="panel-head"><div><span class="eyebrow">Your data</span><h2>Settings &amp; data</h2><p>History lives in this browser's local storage, nowhere else.</p></div></div>
+        <div class="settings-grid">
+          <div class="setting-block"><h3>History backup</h3>
+            <p>Export or import your saved analysis history as JSON.</p>
+            <div class="btn-row">
+              <button class="btn btn-ghost" type="button" id="exportHistoryBtn">Export history</button>
+              <button class="btn btn-ghost" type="button" id="importHistoryBtn">Import history</button>
+              <input type="file" id="importHistoryFile" accept="application/json,.json" hidden aria-label="Import RepoHealth history JSON">
+            </div></div>
+          <div class="setting-block"><h3>About the score</h3>
+            <p>The score is a transparent heuristic from public metadata. It cannot see code quality, test coverage or maintainer responsiveness. Use it to compare and to spot neglected projects — not as a final judgement.</p></div>
+          <div class="setting-block setting-danger"><h3>Reset</h3>
+            <p>Delete all saved history from this device.</p>
+            <button class="btn btn-danger-ghost" type="button" id="resetBtn">Delete all history</button></div>
+        </div>
+        <p class="data-summary" id="dataSummary"></p>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <p class="footer-mark" aria-hidden="true">REPO<span>HEALTH</span></p>
+      <div class="footer-row">
+        <p>Free, open source (MIT), built by <a href="https://github.com/mohanrathodmr" target="_blank" rel="noopener noreferrer">Mohan Rathod</a>. Not affiliated with GitHub. Data from the public GitHub REST API.</p>
+        <p class="footer-links">
+          <a href="https://github.com/mohanrathodmr/repo-health" target="_blank" rel="noopener">Star on GitHub</a>
+          <a href="https://github.com/mohanrathodmr/repo-health/issues" target="_blank" rel="noopener">Feedback / Report bug</a>
+          <a href="https://twitter.com/intent/tweet?text=RepoHealth — free open-source tool. Try it: https://repo-health-scorpion21.vercel.app/" target="_blank" rel="noopener">Share on X</a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://repo-health-scorpion21.vercel.app/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://wa.me/?text=RepoHealth — free open-source tool. Try it: https://repo-health-scorpion21.vercel.app/" target="_blank" rel="noopener">WhatsApp</a>
+          <button type="button" id="copyLinkBtn">Copy link</button>
+        </p>
+      </div>
+      <p class="footer-note">No analytics, no tracking — your data stays in your browser.</p>
+      <p class="footer-note">Motion by <a href="https://animejs.com" target="_blank" rel="noopener">Anime.js</a> (MIT). Spotlight, border-beam, bento and animated-text patterns are original code inspired by Magic UI &amp; Motion Primitives (MIT), React Bits (MIT + Commons Clause) and Aceternity UI — no component code copied. Illustration is original artwork in the spirit of unDraw / Open Peeps (CC0). Details: <a href="DESIGN.md">DESIGN.md</a>.</p>
+    </footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="confirmBackdrop" hidden>
+  <div class="modal modal-small" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Are you sure?</h2><p id="confirmText"></p>
+    <div class="modal-actions"><span class="spacer"></span>
+      <button class="btn btn-ghost" id="confirmCancelBtn" type="button">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="assets/js/app.js"></script>
+<script type="module" src="assets/js/motion.js"></script>
+<script>
+/* Presentation layer only: reveal, parallax, magnetic buttons, dial.
+   All product logic stays in assets/js/app.js. */
+(function () {
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Track active view so the hero stays full-screen on Analyze. */
+  var syncView = function () {
+    var active = document.querySelector(".view.is-active");
+    if (active) document.body.dataset.view = active.id.replace("view-", "");
+  };
+  new MutationObserver(syncView).observe(document.getElementById("main"),
+    { attributes: true, attributeFilter: ["class"], subtree: true });
+  syncView();
+
+  /* Scroll reveal */
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+
+  /* Count-up honest numbers */
+  var cio = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      cio.unobserve(e.target);
+      var target = +e.target.dataset.count, start = performance.now();
+      var tick = function (now) {
+        var p = Math.min(1, (now - start) / 1100);
+        e.target.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      if (reduced) e.target.textContent = target; else requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll("[data-count]").forEach(function (el) { cio.observe(el); });
+
+  /* Hero dial: sweep to the 85 "Excellent" mark, then show the real
+     score once an analysis lands in #analyzeResult. */
+  var ARC = 2 * Math.PI * 208 * 0.75; /* 270-degree arc length */
+  var arc = document.getElementById("dialArc"), dot = document.getElementById("dialDot");
+  var num = document.getElementById("dialNumber");
+  function setDial(score, animate) {
+    var frac = Math.max(0, Math.min(100, score)) / 100;
+    arc.style.transition = animate && !reduced ? "stroke-dasharray 1.6s cubic-bezier(.22,1,.36,1)" : "none";
+    arc.style.strokeDasharray = (ARC * frac) + " " + (2 * Math.PI * 208);
+    arc.style.strokeDashoffset = 0;
+    var angle = (135 + 270 * frac) * Math.PI / 180;
+    dot.style.transition = arc.style.transition;
+    dot.setAttribute("cx", 260 + 208 * Math.cos(angle));
+    dot.setAttribute("cy", 260 + 208 * Math.sin(angle));
+    if (animate && !reduced) {
+      var from = +num.textContent || 0, start = performance.now();
+      var step = function (now) {
+        var p = Math.min(1, (now - start) / 1400);
+        num.textContent = Math.round(from + (score - from) * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    } else num.textContent = score;
+  }
+  setDial(0, false);
+  requestAnimationFrame(function () { setTimeout(function () { setDial(85, true); }, 250); });
+  new MutationObserver(function () {
+    var strong = document.querySelector("#repoHero .hero-score strong");
+    var grade = document.querySelector("#repoHero .hero-score span");
+    if (!strong) return;
+    document.getElementById("dialLabel").textContent = "Health score";
+    document.getElementById("dialGrade").textContent = grade ? grade.textContent.replace("/ 100 · ", "") : "";
+    setDial(+strong.textContent, true);
+  }).observe(document.getElementById("analyzeResult"), { childList: true, subtree: true });
+
+  /* Parallax: dial + category chips follow the pointer, gently. */
+  var hero = document.querySelector(".hero"), dial = document.getElementById("heroDial");
+  if (hero && dial && !reduced && matchMedia("(pointer: fine)").matches) {
+    hero.addEventListener("pointermove", function (e) {
+      var r = hero.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      dial.style.transform = "translate(" + x * -14 + "px," + y * -10 + "px)";
+      dial.querySelectorAll(".dial-chip").forEach(function (chip) {
+        var d = +chip.dataset.depth || 16;
+        chip.style.translate = (x * d) + "px " + (y * d) + "px";
+      });
+    });
+  }
+
+  /* Magnetic primary buttons */
+  if (!reduced && matchMedia("(pointer: fine)").matches) {
+    document.querySelectorAll(".magnetic").forEach(function (btn) {
+      btn.addEventListener("pointermove", function (e) {
+        var r = btn.getBoundingClientRect();
+        btn.style.transform = "translate(" + (e.clientX - r.left - r.width / 2) * 0.18 + "px,"
+          + (e.clientY - r.top - r.height / 2) * 0.28 + "px)";
+      });
+      btn.addEventListener("pointerleave", function () { btn.style.transform = ""; });
+    });
+  }
+
+  var cta = document.getElementById("ctaAnalyzeBtn");
+  if (cta) cta.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    setTimeout(function () { document.getElementById("repoInput").focus({ preventScroll: true }); }, reduced ? 0 : 650);
+  });
+  var copyBtn = document.getElementById("copyLinkBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href);
+    copyBtn.textContent = "Link copied";
+    setTimeout(function () { copyBtn.textContent = "Copy link"; }, 2000);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" role="img" aria-label="Original illustration of a maintainer checking a repository health dial">
+  <!-- Original artwork drawn for RepoHealth, in the flat, recolourable
+       spirit of unDraw and the hand-drawn spirit of Open Peeps (CC0).
+       No third-party asset is reproduced. -->
+  <rect x="30" y="292" width="460" height="6" rx="3" fill="#1b2a3f"/>
+  <circle cx="368" cy="150" r="104" fill="#0d1624" stroke="#26384f" stroke-width="3"/>
+  <path d="M292 214 A104 104 0 1 1 444 214" fill="none" stroke="#223349" stroke-width="17" stroke-linecap="round"/>
+  <path d="M292 214 A104 104 0 1 1 452 176" fill="none" stroke="#c8f542" stroke-width="17" stroke-linecap="round"/>
+  <circle cx="452" cy="176" r="11" fill="#05080d" stroke="#c8f542" stroke-width="5"/>
+  <text x="368" y="172" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="64" font-weight="700" fill="#f2f6ee">85</text>
+  <text x="368" y="202" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="3" fill="#c8f542">EXCELLENT</text>
+  <g stroke="#f2f6ee" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M150 292 L142 210 Q140 178 168 172 L196 178 Q218 186 214 214 L206 292"/>
+    <path d="M206 196 Q244 176 272 196"/>
+    <path d="M148 202 Q116 226 108 258"/>
+  </g>
+  <path d="M140 214 L216 214 L210 292 L146 292 Z" fill="#223349"/><rect x="140" y="214" width="76" height="10" fill="#c8f542"/>
+  <circle cx="178" cy="128" r="34" fill="#f2c49b"/>
+  <path d="M144 124 Q146 88 182 90 Q216 92 212 128 Q196 106 176 108 Q154 110 144 124Z" fill="#17263a"/>
+  <circle cx="166" cy="130" r="3.5" fill="#17263a"/><circle cx="192" cy="130" r="3.5" fill="#17263a"/>
+  <path d="M168 146 Q179 154 191 146" fill="none" stroke="#17263a" stroke-width="4" stroke-linecap="round"/>
+  <g font-family="monospace" font-size="12" fill="#93a2b5">
+    <rect x="52" y="66" width="118" height="34" rx="17" fill="#0d1624" stroke="#26384f"/>
+    <circle cx="72" cy="83" r="5" fill="#c8f542"/><text x="86" y="87">activity ✓</text>
+    <rect x="36" y="118" width="104" height="34" rx="17" fill="#0d1624" stroke="#26384f"/>
+    <circle cx="56" cy="135" r="5" fill="#2dd4bf"/><text x="70" y="139">docs ✓</text>
+  </g>
+</svg>
